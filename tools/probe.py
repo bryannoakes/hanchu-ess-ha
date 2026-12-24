@@ -5,7 +5,7 @@ Usage: python tools/probe.py [--plat ha|iess] [--token-from-login] [--out NAME]
 Never prints tokens/credentials. Raw responses are saved under .secrets/captures/.
 """
 from __future__ import annotations
-import argparse, importlib.util, json, sys, time, urllib.request
+import argparse, importlib.util, json, os, sys, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,7 @@ def load_env():
     for line in (ROOT / ".secrets/hanchu.env").read_text(encoding="utf-8").splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.split("=", 1); env[k.strip()] = v.strip()
+    env.update({k: v for k, v in os.environ.items() if k.startswith(("HANCHU_", "HASS_"))})
     return env
 
 
